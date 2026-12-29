@@ -10,6 +10,9 @@ export default function FareSettingsPage() {
   const [baseFare, setBaseFare] = useState('')
   const [perKmRate, setPerKmRate] = useState('')
   const [waitingFee, setWaitingFee] = useState('')
+  const [sharedBase, setSharedBase] = useState('')
+  const [sharedPerKm, setSharedPerKm] = useState('')
+  const [maxSeats, setMaxSeats] = useState(4)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -33,6 +36,9 @@ export default function FareSettingsPage() {
         setBaseFare(data.base_fare)
         setPerKmRate(data.per_km_rate)
         setWaitingFee(data.waiting_fee_per_min)
+        setSharedBase(data.shared_base_fare ?? '')
+        setSharedPerKm(data.shared_per_km_rate ?? '')
+        setMaxSeats(data.max_seats ?? 4)
       }
       setLoading(false)
     }
@@ -58,6 +64,14 @@ export default function FareSettingsPage() {
       setSaveError('Base fare and per-km rate cannot both be zero.')
       return
     }
+    const seatCount = Number(maxSeats)
+    if (
+      Number(sharedBase) < 0 || Number(sharedPerKm) < 0 ||
+      !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 6
+    ) {
+      setSaveError('Shared fares must be 0 or more, and seats from 1 to 6.')
+      return
+    }
     if (!fareId) {
       setSaveError('No fare settings row was found to update.')
       return
@@ -70,6 +84,10 @@ export default function FareSettingsPage() {
         base_fare: base,
         per_km_rate: perKm,
         waiting_fee_per_min: waiting,
+        // Blank shared fares keep sharing switched off in the passenger app.
+        shared_base_fare: sharedBase === '' ? null : Number(sharedBase),
+        shared_per_km_rate: sharedPerKm === '' ? null : Number(sharedPerKm),
+        max_seats: seatCount,
         updated_at: new Date().toISOString(),
       })
       .eq('id', fareId)
@@ -127,6 +145,36 @@ export default function FareSettingsPage() {
             type="number"
             value={waitingFee}
             onChange={(e) => setWaitingFee(e.target.value)}
+            className="w-full border border-gray-300 rounded-xl px-4 py-2 mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm text-gray-600">Sharing: base fare per head (₱)</label>
+          <input
+            type="number"
+            value={sharedBase}
+            onChange={(e) => setSharedBase(e.target.value)}
+            className="w-full border border-gray-300 rounded-xl px-4 py-2 mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm text-gray-600">Sharing: per km per head (₱)</label>
+          <input
+            type="number"
+            value={sharedPerKm}
+            onChange={(e) => setSharedPerKm(e.target.value)}
+            className="w-full border border-gray-300 rounded-xl px-4 py-2 mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-sm text-gray-600">Maximum seats per tricycle</label>
+          <input
+            type="number"
+            value={maxSeats}
+            onChange={(e) => setMaxSeats(e.target.value)}
             className="w-full border border-gray-300 rounded-xl px-4 py-2 mt-1"
           />
         </div>
