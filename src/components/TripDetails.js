@@ -180,6 +180,9 @@ export default function TripDetails({ id, onOpen }) {
           </DetailRow>
         ))}
         <DetailRow label="Distance">{Number(trip.distance_km || 0).toFixed(2)} km</DetailRow>
+        <DetailRow label="Ride type">
+          {trip.ride_type === 'shared' ? `Sharing, ${trip.seats} seat(s)` : 'Special'}
+        </DetailRow>
         <DetailRow label="Fare">{money(trip.fare)}</DetailRow>
       </div>
 
